@@ -1,0 +1,12 @@
+services:
+  strm-relay:
+    image: python:3.12-alpine
+    container_name: strm-relay
+    restart: unless-stopped
+    # 必须是 host 网络: Amane 的播放取流会经过全局代理 (mihomo),
+    # 而 mihomo 跑在宿主网络命名空间里, 访问「本机 IP + docker 发布端口」会被
+    # hairpin NAT 打断 (返回 502). 用 host 网络后中转就是宿主本地端口, 代理能直达.
+    network_mode: host
+    volumes:
+      - ./relay.py:/app/relay.py:ro
+    command: ["python", "/app/relay.py", "--host", "0.0.0.0", "--port", "8025"]
